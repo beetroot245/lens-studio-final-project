@@ -1,0 +1,16 @@
+- !<AssetImportMetadata/d2e84d32-426f-420c-b48c-3b4fdb4f5ab5>
+  ImportedAssetIds:
+    ImageMarker: !<reference> 76cccb5f-7692-4b98-8b53-4e4206bc4fc1
+  ImporterName: ImageMarkerImporter
+  PrimaryAsset: !<reference> 76cccb5f-7692-4b98-8b53-4e4206bc4fc1
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
