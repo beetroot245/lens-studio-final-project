@@ -26,17 +26,15 @@
       <p>循著提示尋找 6 種動物與 2 種植物。讓主體清楚入鏡，辨識成功後即可收藏。</p>
     </div>
     <section class="panel mb-4" aria-labelledby="capture-title">
-      <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <h2 id="capture-title" class="h5 mb-0">辨識你的發現</h2>
-        <div class="d-flex flex-column align-items-end gap-2">
-          <output class="progress-tag" id="collection-count"></output>
-          <button class="btn btn-sm btn-outline-primary" id="reset-collection" type="button">重置收藏</button>
-        </div>
+        <output class="progress-tag" id="collection-count"></output>
       </div>
       <p class="my-3">照片在此裝置上處理，初次辨識需連線載入模型。</p>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-primary" data-input="capture-photo">拍照</button>
         <button type="button" class="btn btn-outline-primary" data-input="choose-photo">選擇照片</button>
+        <button class="btn btn-sm btn-outline-primary ms-auto" id="reset-collection" type="button">重置收藏</button>
         <input id="capture-photo" type="file" accept="image/*" capture="environment" hidden>
         <input id="choose-photo" type="file" accept="image/*" hidden>
       </div>
