@@ -170,6 +170,7 @@
 
     /* 景點標記樣式 */
     .landmark-pin {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -193,6 +194,41 @@
       background: linear-gradient(135deg, #198754, #20c997);
       color: #fff;
       animation: pinPop 0.45s ease;
+    }
+
+    /* 服務中心專屬醒目標記 */
+    .landmark-pin.service-center {
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+      background: linear-gradient(135deg, #ff7b00 0%, #ffc107 100%);
+      color: #16241c;
+      border: 3px solid #fff;
+      box-shadow: 0 6px 18px rgba(255, 123, 0, 0.55);
+      animation: servicePulse 2s infinite;
+    }
+    .landmark-pin.service-center::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 193, 7, 0.85);
+      animation: serviceRing 2s infinite;
+      pointer-events: none;
+    }
+    .landmark-pin.service-center.unlocked {
+      background: linear-gradient(135deg, #0d6efd 0%, #20c997 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(13, 110, 253, 0.55);
+    }
+
+    @keyframes servicePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    @keyframes serviceRing {
+      0% { transform: scale(0.92); opacity: 0.95; }
+      100% { transform: scale(1.55); opacity: 0; }
     }
 
     @keyframes pinPop {
@@ -436,6 +472,11 @@
     const modalEl = document.getElementById('landmarkModal');
     const landmarkModal = typeof bootstrap !== 'undefined' ? new bootstrap.Modal(modalEl) : null;
 
+    function isServiceCenter(lm) {
+      const text = `${lm.id || ''} ${lm.name || ''} ${lm.category || ''}`;
+      return /服務中心|遊客中心|visitor|service/i.test(text);
+    }
+
     function openLandmarkDetail(lm) {
       const unlocked = unlockedIds.has(lm.id);
       document.getElementById('modal-category').textContent = lm.category || '牧場景點';
@@ -474,28 +515,44 @@
 
       LANDMARKS.forEach((lm, idx) => {
         const unlocked = unlockedIds.has(lm.id);
-        const iconHtml = `<div class="landmark-pin ${unlocked ? 'unlocked' : 'locked'}">${unlocked ? '✓' : idx + 1}</div>`;
+        const service = isServiceCenter(lm);
+
+        const stateClass = unlocked ? 'unlocked' : 'locked';
+        const serviceClass = service ? ' service-center' : '';
+        const pinContent = service
+          ? '<i class="bi bi-info-lg"></i>'
+          : (unlocked ? '✓' : idx + 1);
+
+        const iconSize = service ? [42, 42] : [32, 32];
+        const iconAnchor = service ? [21, 21] : [16, 16];
+        const zIndex = service ? 900 : 600;
+
+        const iconHtml = `<div class="landmark-pin ${stateClass}${serviceClass}">${pinContent}</div>`;
         const icon = L.divIcon({
           className: '',
           html: iconHtml,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16]
+          iconSize,
+          iconAnchor
         });
 
         if (!landmarkMarkers[lm.id]) {
-          landmarkMarkers[lm.id] = L.marker(lm.coords, { icon, zIndexOffset: 600 })
+          landmarkMarkers[lm.id] = L.marker(lm.coords, { icon, zIndexOffset: zIndex })
             .addTo(map)
             .on('click', () => openLandmarkDetail(lm));
         } else {
           landmarkMarkers[lm.id].setIcon(icon);
+          landmarkMarkers[lm.id].setZIndexOffset(zIndex);
         }
 
         const li = document.createElement('li');
-        li.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 px-4';
+        li.className = `list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 px-4 ${service ? 'bg-warning-subtle bg-opacity-50' : ''}`;
         li.style.cursor = 'pointer';
         li.innerHTML = `
           <div class="me-3">
-            <div class="fw-bold text-dark">${unlocked ? '✅' : '🔒'} ${idx + 1}. ${lm.name}</div>
+            <div class="fw-bold text-dark">
+              ${service ? '<span class="badge rounded-pill text-bg-warning text-dark me-1"><i class="bi bi-info-circle-fill me-1"></i>服務中心</span>' : (unlocked ? '✅' : '🔒')}
+              ${idx + 1}. ${lm.name}
+            </div>
             <small class="text-muted">${lm.category || ''} · ${lm.desc}</small>
           </div>
           <span class="badge rounded-pill ${unlocked ? 'bg-success' : 'bg-secondary'} flex-shrink-0 px-3 py-2">${unlocked ? '已解鎖' : '未到訪'}</span>
