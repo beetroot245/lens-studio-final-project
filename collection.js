@@ -1,4 +1,4 @@
-import { species } from "./content.js?v=ranch-photos";
+import { species } from "./content.js?v=ranch-plants";
 import { collected, count, record, sourceLink } from "./state.js";
 
 const grid = document.querySelector("#species-grid");
@@ -37,7 +37,8 @@ function makeCard(entry) {
   body.className = "card-body";
   const statusLabel = document.createElement("small");
   statusLabel.className = "eyebrow";
-  statusLabel.textContent = unlocked ? "動物・已收藏" : "動物・待解鎖";
+  const category = entry.id.startsWith("P") ? "植物" : "動物";
+  statusLabel.textContent = category + (unlocked ? "・已收藏" : "・待解鎖");
   const title = document.createElement("h2");
   title.className = "card-title mt-1";
   title.textContent = unlocked ? entry.name : "尋找提示";
@@ -62,20 +63,21 @@ function makeCard(entry) {
 
   const credit = document.createElement("div");
   credit.className = "card-footer small";
-  const license = entry.license ?? (entry.author ? "CC BY" : "CC0");
-  const licenseUrls = {
-    "CC BY": "https://creativecommons.org/licenses/by/4.0/",
-    "CC BY-SA": "https://creativecommons.org/licenses/by-sa/4.0/",
-    CC0: "https://creativecommons.org/publicdomain/zero/1.0/",
-  };
-  if (entry.cardPhoto) {
+  if (entry.projectPhoto) {
     credit.textContent = "圖鑑照片由專題小組提供";
-    credit.append(" · ");
+  } else {
+    const license = entry.license ?? (entry.author ? "CC BY" : "CC0");
+    const licenseUrls = {
+      "CC BY": "https://creativecommons.org/licenses/by/4.0/",
+      "CC BY-SA": "https://creativecommons.org/licenses/by-sa/4.0/",
+      CC0: "https://creativecommons.org/publicdomain/zero/1.0/",
+    };
+    if (entry.cardPhoto) credit.textContent = "圖鑑照片由專題小組提供 · ";
+    const author = entry.author || "iNaturalist";
+    const creditLabel = entry.cardPhoto ? "辨識參考照：" + author : author;
+    credit.append(sourceLink(creditLabel, entry.photoSource ?? "https://www.inaturalist.org/photos/" + entry.photo));
+    credit.append(" · ", sourceLink(license, licenseUrls[license]));
   }
-  const author = entry.author || "iNaturalist";
-  const creditLabel = entry.cardPhoto ? "辨識參考照：" + author : author;
-  credit.append(sourceLink(creditLabel, entry.photoSource ?? "https://www.inaturalist.org/photos/" + entry.photo));
-  credit.append(" · ", sourceLink(license, licenseUrls[license]));
   card.append(image, body, credit);
   col.append(card);
   return col;
