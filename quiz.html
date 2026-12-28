@@ -23,24 +23,23 @@
     <div class="page-heading">
       <p class="eyebrow">牧場知識挑戰</p>
       <h1>機智問答＋科普</h1>
-      <p>用後鏡頭對準其中一棟建築或它的標記照片，掃到後即可挑戰 6 題。</p>
+      <p>掃描 QR Code 開啟問答，再對準建築正面或下方的標記照片，挑戰 6 題。</p>
     </div>
     <section class="panel mb-3" aria-label="掃描建築">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <h2 class="h5 mb-0">建築掃描</h2>
-        <output class="progress-tag" id="score">0 / 120 分</output>
-      </div>
+      <h2 class="h5 mb-0">建築掃描</h2>
       <div class="row g-3 my-2">
         <div class="col-6"><a class="target-caption" href="assets/wood-marker.jpg" target="_blank" rel="noopener"><img class="target-thumbnail" src="assets/wood-marker.jpg" alt="">A・尖頂木屋 ↗</a></div>
         <div class="col-6"><a class="target-caption" href="assets/barn-marker.jpg" target="_blank" rel="noopener"><img class="target-thumbnail" src="assets/barn-marker.jpg" alt="">B・紅屋頂牛舍 ↗</a></div>
       </div>
-      <div id="camera-area" class="camera-area mb-3" hidden><canvas id="camera-view" aria-label="後鏡頭即時畫面"></canvas></div>
-      <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-primary" id="start-camera" type="button">開啟相機</button>
-        <a class="btn btn-outline-primary" href="https://lens.snap.com/experience/86246c82-501d-4076-9ad7-1f1f6f3c5054" target="_blank" rel="noopener">開啟 WebAR 問答</a>
-        <button class="btn btn-outline-primary" id="stop-camera" type="button" hidden>關閉相機</button>
-      </div>
-      <p id="camera-status" class="mt-3 mb-0" role="status"></p>
+      <button class="btn btn-primary" id="show-quiz-qr" type="button" aria-haspopup="dialog" aria-controls="quiz-qr-dialog">掃描 QR Code 開啟問答</button>
+      <dialog class="quiz-qr-dialog panel text-center" id="quiz-qr-dialog" aria-labelledby="quiz-qr-title">
+        <h2 class="h5" id="quiz-qr-title">掃描 QR Code 開啟問答</h2>
+        <p>請用另一支手機掃描下方的 QR Code。</p>
+        <img class="img-fluid rounded" src="assets/lens-qr-code.svg" width="320" height="320" alt="問答挑戰 QR Code">
+        <form method="dialog" class="mt-3">
+          <button class="btn btn-outline-primary" type="submit">關閉</button>
+        </form>
+      </dialog>
     </section>
     <section class="panel quiz-panel" id="quiz-panel" aria-labelledby="question-title" hidden>
       <p id="question-count" class="eyebrow"></p>
@@ -51,7 +50,7 @@
     </section>
     <details class="panel mt-3">
       <summary>試玩題庫</summary>
-      <p class="mt-2">直接試答兩組題目。試玩分數和建築掃描進度分開。</p>
+      <p class="mt-2">可以直接試答兩組題目。</p>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-primary" data-practice="A">試答尖頂木屋題組</button>
         <button type="button" class="btn btn-outline-primary" data-practice="B">試答紅屋頂牛舍題組</button>

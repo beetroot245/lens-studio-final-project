@@ -58,8 +58,8 @@ body { min-width: 280px; }
 .page-heading { max-width: 720px; margin-block: 2.4rem 1.35rem; }
 .page-heading h1 { font-size: clamp(2rem, 6vw, 3.6rem); }
 .page-heading > p:last-child { color: #405b4d; margin-top: .8rem; }
-.camera-area { max-width: 540px; margin-inline: auto; overflow: hidden; background: #16281f; border-radius: .7rem; }
-.camera-area canvas { display: block; width: 100%; max-height: min(65vh, 600px); object-fit: contain; }
+.quiz-qr-dialog { width: min(25rem, calc(100% - 2rem)); }
+.quiz-qr-dialog::backdrop { background: rgb(22 40 31 / .65); }
 .target-caption { display: block; color: var(--pine); font-weight: 700; padding: .55rem; }
 .target-thumbnail { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: .75rem; display: block; }
 .quiz-panel { scroll-margin-top: 1rem; }
