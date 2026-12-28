@@ -2,6 +2,22 @@
 // 飛牛牧場迷霧探索地圖 - 主程式 (app.js)
 // ==========================================
 
+const diagAlert = document.getElementById('diag-alert');
+function showDiag(msg) {
+  if (!diagAlert) return;
+  diagAlert.style.display = 'block';
+  diagAlert.innerHTML = msg;
+}
+
+window.addEventListener('error', (e) => {
+  const detail = e.filename ? `${e.filename.split('/').pop()}:${e.lineno}` : 'script';
+  showDiag(`<b>頁面錯誤（${detail}）：</b>${e.message || '請檢查網路或 CDN 載入'}`);
+});
+
+if (typeof L === 'undefined') {
+  showDiag('<b>Leaflet 未載入：</b>外部 CDN 可能被網路或阻擋器封鎖，請按 F12 查看 Console。');
+}
+
 // 1. 牧場多邊形邊界（由 DMS 換算為十進位）
 const RANCH_POLYGON = [
   [24.443917, 120.738667], // 左上
@@ -46,11 +62,25 @@ const map = L.map('map', {
 });
 L.control.zoom({ position: 'topright' }).addTo(map);
 
-// 載入 OpenStreetMap 圖磚
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+// 載入 OpenStreetMap 圖磚（若連續失敗則自動切換備援底圖）
+let tileErrorCount = 0;
+let fallbackAdded = false;
+const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19
 }).addTo(map);
+
+osmLayer.on('tileerror', () => {
+  tileErrorCount++;
+  if (tileErrorCount >= 4 && !fallbackAdded) {
+    fallbackAdded = true;
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(map);
+    showDiag('<b>OSM 圖磚載入受限：</b>已自動切換備援底圖顯示。');
+  }
+});
 
 // 繪製牧場範圍虛線外框
 L.polygon(RANCH_POLYGON, {
@@ -87,7 +117,9 @@ function updateProgress() {
 // ==========================================
 const landmarkMarkers = {};
 const toastEl = document.getElementById('unlock-toast');
-const unlockToast = new bootstrap.Toast(toastEl, { delay: 2600 });
+const unlockToast = typeof bootstrap !== 'undefined'
+  ? new bootstrap.Toast(toastEl, { delay: 2600 })
+  : null;
 
 function renderLandmarks() {
   const listEl = document.getElementById('landmark-list');
@@ -142,7 +174,7 @@ function checkLandmarkUnlocks(lat, lng) {
       unlockedIds.add(lm.id);
       newlyUnlocked = true;
       document.getElementById('unlock-toast-msg').textContent = `🎉 解鎖景點：${lm.name}`;
-      unlockToast.show();
+      unlockToast?.show();
     }
   });
 
@@ -162,6 +194,7 @@ const mapWrapper = document.getElementById('map-wrapper');
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
   const rect = mapWrapper.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
   canvas.style.width = `${rect.width}px`;
@@ -180,10 +213,11 @@ function metersToPixels(meters, lat) {
 function drawFog() {
   const w = mapWrapper.clientWidth;
   const h = mapWrapper.clientHeight;
+  if (w <= 0 || h <= 0) return;
   ctx.clearRect(0, 0, w, h);
 
   ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = 'rgba(18, 31, 24, 0.80)';
+  ctx.fillStyle = 'rgba(18, 31, 24, 0.72)';
   ctx.fillRect(0, 0, w, h);
 
   ctx.globalCompositeOperation = 'destination-out';
@@ -232,7 +266,10 @@ function addExploredPoint(lat, lng) {
 // 事件綁定
 // ==========================================
 map.on('move zoom moveend zoomend', drawFog);
-window.addEventListener('resize', resizeCanvas);
+window.addEventListener('resize', () => {
+  map.invalidateSize();
+  resizeCanvas();
+});
 
 // 開始 GPS 追蹤
 document.getElementById('btn-locate').addEventListener('click', () => {
@@ -295,4 +332,9 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // 啟動
 renderLandmarks();
+map.invalidateSize();
 resizeCanvas();
+window.addEventListener('load', () => {
+  map.invalidateSize();
+  resizeCanvas();
+});
