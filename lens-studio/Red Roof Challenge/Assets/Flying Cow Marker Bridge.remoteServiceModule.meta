@@ -1,0 +1,16 @@
+- !<AssetImportMetadata/f84ed954-7d2e-4212-80b5-71c97023a45c>
+  ImportedAssetIds:
+    RemoteServiceModule: !<reference> cbae401c-046f-447c-9d2c-7875bd9a532e
+  ImporterName: RemoteServiceModuleImporter
+  PrimaryAsset: !<reference> cbae401c-046f-447c-9d2c-7875bd9a532e
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000

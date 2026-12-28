@@ -1,0 +1,49 @@
+- !<AssetImportMetadata/3fad074f-1b5a-455d-99df-3b426559fdf4>
+  ImportedAssetIds:
+    JavaScriptAsset: !<reference> a94bf76d-2dab-454d-a6cc-c5c7cd1e8fe9
+  ImporterName: JavaScriptAssetImporter
+  PrimaryAsset: !<reference> a94bf76d-2dab-454d-a6cc-c5c7cd1e8fe9
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    JavaScriptAsset: !<own> 7d4d21dc-8267-461d-be83-d7b6c312449f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<ScriptAssetData/7d4d21dc-8267-461d-be83-d7b6c312449f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: ed57ba9a-b91a-4760-83a5-d1b9c9b7e1c2
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    barnTracker: false
+    remoteServiceModule: false
+    woodTracker: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - woodTracker: !<reference.MarkerTrackingComponent> 00000000-0000-0000-0000-000000000000
+      barnTracker: !<reference.MarkerTrackingComponent> 00000000-0000-0000-0000-000000000000
+      remoteServiceModule: !<reference.RemoteServiceModule> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}

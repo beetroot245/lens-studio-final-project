@@ -4,6 +4,9 @@
     - !<own> 00000000-0000-0065-0000-000000000064
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> d1493632-b75f-4f36-a82b-012d25d721f0
+    - !<own> f542b424-d123-4325-9c6e-b0a51fe288ea
+    - !<own> 682505db-8495-44ff-b8ae-68f9c72e65bc
+    - !<own> cf84e359-6cb7-4704-a380-776d811126ca
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       []
@@ -28,6 +31,7 @@
     HasSegmentScaleCompensation: false
   Children:
     - !<own> 20d72ee8-14f3-4896-aca8-a0d2adf96b65
+    - !<own> b5764c39-33d8-4faa-beef-0fbdb1218a14
   Components:
     - !<own> 00000000-0000-0065-0000-000000000065
 - !<Camera/00000000-0000-0065-0000-000000000065>
@@ -176,7 +180,7 @@
 - !<SceneObject/20d72ee8-14f3-4896-aca8-a0d2adf96b65>
   PrefabRemaps:
     []
-  Name: Image Tracking
+  Name: Marker B - Red Roof Barn
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
@@ -201,7 +205,7 @@
   Enabled: true
   RenderOrder: 0
   StretchMode: Stretch
-  VerticalAlignment: Center
+  VerticalAlignment: Top
   HorizontalAlignment: Center
   MeshShadowMode: None
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
@@ -213,7 +217,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 48.000000
+  FontSize: 32.000000
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
@@ -223,10 +227,10 @@
     top: 2.250000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
-  OverflowHorizontal: Overflow
+  OverflowHorizontal: Wrap
   Fill: !<TextFill>
     Mode: Solid
-    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
     Texture: !<reference> 00000000-0000-0000-0000-000000000000
     ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
     TileCount: 5.000000
@@ -234,10 +238,10 @@
     TextureStretch: FitWidth
   BlendMode: PremultipliedAlphaAuto
   Outline: !<OutlineSettings>
-    Enabled: false
+    Enabled: true
     Fill: !<TextFill>
       Mode: Solid
-      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
       Texture: !<reference> 00000000-0000-0000-0000-000000000000
       ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
       TileCount: 5.000000
@@ -257,7 +261,7 @@
     OffsetX: 0.250000
     OffsetY: 0.250000
   Background: !<BackgroundSettings>
-    Enabled: true
+    Enabled: false
     Fill: !<TextFill>
       Mode: Solid
       Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
@@ -286,6 +290,37 @@
   Enabled: true
   ScreenRegionType: FullFrame
   ResizeWithKeyboard: false
+- !<SceneObject/682505db-8495-44ff-b8ae-68f9c72e65bc>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 691b4b8d-6cd3-4c40-a7d8-20e925464c08
+- !<ScriptComponent/691b4b8d-6cd3-4c40-a7d8-20e925464c08>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<ScreenTransform/995ec58e-c8cd-4992-86b7-cf3eeb6d02e7>
   PrefabRemaps:
     []
@@ -353,6 +388,39 @@
     - !<own> 995ec58e-c8cd-4992-86b7-cf3eeb6d02e7
     - !<own> 49ef55e9-b6ef-46c1-bfc7-ffbb4a66c4d4
     - !<own> 9ec5b4d7-d084-48d3-9d85-369f80fc90e8
+- !<SceneObject/b5764c39-33d8-4faa-beef-0fbdb1218a14>
+  PrefabRemaps:
+    []
+  Name: Marker A - Wood Cabin
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> ee8b5288-cedf-400d-9938-cbb82866e624
+- !<ScriptComponent/b80176de-7434-492e-b517-d7449d09a09e>
+  PrefabRemaps:
+    []
+  Name: WebMarkerBridge
+  Enabled: true
+  ScriptAsset: !<reference> a94bf76d-2dab-454d-a6cc-c5c7cd1e8fe9
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      woodTracker: !<reference.MarkerTrackingComponent> ee8b5288-cedf-400d-9938-cbb82866e624
+      barnTracker: !<reference.MarkerTrackingComponent> 3b7e8552-4b4f-4e07-80e5-41a1eacbbe2a
+      remoteServiceModule: !<reference.RemoteServiceModule> cbae401c-046f-447c-9d2c-7875bd9a532e
+  ScriptTypes:
+    "":
+      {}
 - !<ScreenTransform/c9b73f2b-ef34-4b1f-9683-b657df9baf03>
   PrefabRemaps:
     []
@@ -387,6 +455,21 @@
     bottom: 0.000000
     right: 0.000000
     top: 0.000000
+- !<SceneObject/cf84e359-6cb7-4704-a380-776d811126ca>
+  PrefabRemaps:
+    []
+  Name: Flying Cow Marker Bridge API
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d41cae44-1a81-459e-809c-a1ea8861bb67
 - !<SceneObject/d1493632-b75f-4f36-a82b-012d25d721f0>
   PrefabRemaps:
     []
@@ -403,6 +486,22 @@
   Components:
     - !<own> ff0b0238-97bb-4f7b-9fcb-3e160d188c9b
     - !<own> d6c94df5-5103-4eb3-891f-816227e2c286
+- !<ScriptComponent/d41cae44-1a81-459e-809c-a1ea8861bb67>
+  PrefabRemaps:
+    []
+  Name: Flying Cow Marker Bridge API
+  Enabled: true
+  ScriptAsset: !<reference> 4eced990-a7bc-4b51-b9ee-95c8ffadb3e5
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      remoteServiceModule: !<reference.RemoteServiceModule> cbae401c-046f-447c-9d2c-7875bd9a532e
+  ScriptTypes:
+    "":
+      {}
 - !<Canvas/d6c94df5-5103-4eb3-891f-816227e2c286>
   PrefabRemaps:
     []
@@ -434,6 +533,27 @@
   Components:
     - !<own> c9b73f2b-ef34-4b1f-9683-b657df9baf03
     - !<own> 5a55d973-ff4b-4dab-a23c-e3d8fb5424d7
+- !<MarkerTrackingComponent/ee8b5288-cedf-400d-9938-cbb82866e624>
+  PrefabRemaps:
+    []
+  Name: Marker Tracking
+  Enabled: true
+  Marker: !<reference> d6ea896a-7d6e-4c0a-a9b3-d87ca078161c
+- !<SceneObject/f542b424-d123-4325-9c6e-b0a51fe288ea>
+  PrefabRemaps:
+    []
+  Name: Web Marker Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b80176de-7434-492e-b517-d7449d09a09e
 - !<Camera/ff0b0238-97bb-4f7b-9fcb-3e160d188c9b>
   PrefabRemaps:
     []

@@ -13,9 +13,9 @@ metaInfo:
     []
   tags:
     []
-  lensName: Untitled
+  lensName: Red Roof Challenge
   lensDescriptors:
-    []
+    - AI_MUTATED
   lensApplicableContext:
     - live_camera
     - reply_camera
@@ -28,8 +28,8 @@ metaInfo:
     - CameraKit
   platformBundlesEnabled: false
   allowSuspend: false
-  iconHash: ""
-  videoPreviewHash: ""
+  iconHash: a360e198677c96bc00327a703a056de8
+  videoPreviewHash: 5a3f314f9f128a83e4b0bb4041891d9a
   localizationsHash: ""
   fromTemplateName: Default
   fromTemplateUrl: Lens Studio 5.26.0.26121504

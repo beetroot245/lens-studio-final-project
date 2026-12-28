@@ -1,0 +1,45 @@
+- !<AssetImportMetadata/ccfc2b3d-2d92-4e93-a8f9-2566a43b1984>
+  ImportedAssetIds:
+    JavaScriptAsset: !<reference> 4eced990-a7bc-4b51-b9ee-95c8ffadb3e5
+  ImporterName: JavaScriptAssetImporter
+  PrimaryAsset: !<reference> 4eced990-a7bc-4b51-b9ee-95c8ffadb3e5
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    JavaScriptAsset: !<own> a678cfeb-ffb4-44c6-8a7d-01c9568c2a16
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<ScriptAssetData/a678cfeb-ffb4-44c6-8a7d-01c9568c2a16>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 6872ee2a-65b5-479f-9ea9-3bb7ea79d535
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    remoteServiceModule: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - remoteServiceModule: !<reference.RemoteServiceModule> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
