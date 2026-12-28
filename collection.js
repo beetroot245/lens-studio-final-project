@@ -1,4 +1,4 @@
-import { species } from "./content.js?v=animals";
+import { species } from "./content.js?v=ranch-photos";
 import { collected, count, record, sourceLink } from "./state.js";
 
 const grid = document.querySelector("#species-grid");
@@ -16,7 +16,7 @@ let classifierPromise;
 let cattleDetectorPromise;
 let previewUrl;
 
-const photoPath = (entry) => "assets/species-" + entry.photo + ".jpg";
+const photoPath = (photo) => "assets/species-" + photo + ".jpg";
 
 function makeCard(entry) {
   const unlocked = collected("species", entry.id);
@@ -30,7 +30,8 @@ function makeCard(entry) {
   image.className = "card-img-top";
   image.alt = unlocked ? entry.name : "未解鎖的物種參考照片";
   image.loading = "lazy";
-  image.src = photoPath(entry);
+  image.src = photoPath(entry.cardPhoto ?? entry.photo);
+  if (entry.cardPhotoPosition) image.style.objectPosition = entry.cardPhotoPosition;
 
   const body = document.createElement("div");
   body.className = "card-body";
@@ -67,7 +68,13 @@ function makeCard(entry) {
     "CC BY-SA": "https://creativecommons.org/licenses/by-sa/4.0/",
     CC0: "https://creativecommons.org/publicdomain/zero/1.0/",
   };
-  credit.append(sourceLink(entry.author || "iNaturalist", entry.photoSource ?? "https://www.inaturalist.org/photos/" + entry.photo));
+  if (entry.cardPhoto) {
+    credit.textContent = "圖鑑照片由專題小組提供";
+    credit.append(" · ");
+  }
+  const author = entry.author || "iNaturalist";
+  const creditLabel = entry.cardPhoto ? "辨識參考照：" + author : author;
+  credit.append(sourceLink(creditLabel, entry.photoSource ?? "https://www.inaturalist.org/photos/" + entry.photo));
   credit.append(" · ", sourceLink(license, licenseUrls[license]));
   card.append(image, body, credit);
   col.append(card);
@@ -126,7 +133,7 @@ function getClassifier() {
     for (const entry of species) {
       references.push({
         entry,
-        vector: await embed(new URL(photoPath(entry), document.baseURI).href),
+        vector: await embed(new URL(photoPath(entry.photo), document.baseURI).href),
       });
     }
 
