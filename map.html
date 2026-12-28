@@ -226,208 +226,22 @@
     diagAlert.innerHTML = msg;
   }
 
-  // 預設圖片佔位 SVG（當尚未放置實體照片檔時自動顯示，避免破圖）
   const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
       <rect width="800" height="450" fill="#e9f2ec"/>
       <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#198754" font-family="sans-serif" font-size="30" font-weight="bold">🐮 飛牛牧場景點照片</text>
-      <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#5c7065" font-family="sans-serif" font-size="18">請將對應圖片放入 images/ 資料夾</text>
+      <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#5c7065" font-family="sans-serif" font-size="18">請將對應 .webp 圖片放入 images/ 資料夾</text>
     </svg>`
   );
-
-  // 內建備援資料（若直接用 file:// 開啟無法 fetch landmarks.json 時自動啟用）
-  const FALLBACK_LANDMARKS = [
-  {
-    "id": "lm-01",
-    "name": "飛牛餐廳／紀念品",
-    "category": "餐飲與購物",
-    "coords": [
-      24.440694,
-      120.741889
-    ],
-    "radius": 30,
-    "image": "images/lm-01.jpg",
-    "desc": "提供美味餐點與牧場特色商品，讓遊客享受美食並選購紀念品。"
-  },
-  {
-    "id": "lm-02",
-    "name": "FLYING COW（乳製品兌換處）",
-    "category": "餐飲與購物",
-    "coords": [
-      24.440972,
-      120.74175
-    ],
-    "radius": 28,
-    "image": "images/lm-02.jpg",
-    "desc": "可兌換牧場特色乳製品，品嚐新鮮香濃的牛乳風味。"
-  },
-  {
-    "id": "lm-03",
-    "name": "草原活動區",
-    "category": "休閒與活動",
-    "coords": [
-      24.441,
-      120.742583
-    ],
-    "radius": 40,
-    "image": "images/lm-03.jpg",
-    "desc": "寬廣的綠色草原，適合休閒散步、拍照及參與戶外活動。"
-  },
-  {
-    "id": "lm-04",
-    "name": "乳牛生態區",
-    "category": "動物生態",
-    "coords": [
-      24.441056,
-      120.743944
-    ],
-    "radius": 35,
-    "image": "images/lm-04.jpg",
-    "desc": "近距離觀察乳牛的生活環境，認識乳牛的外型與習性。"
-  },
-  {
-    "id": "lm-05",
-    "name": "兔寶寶的家",
-    "category": "動物生態",
-    "coords": [
-      24.440083,
-      120.744889
-    ],
-    "radius": 30,
-    "image": "images/lm-05.jpg",
-    "desc": "可觀察可愛兔子的日常生活，近距離感受小動物的魅力。"
-  },
-  {
-    "id": "lm-06",
-    "name": "黑山羊生態區",
-    "category": "動物生態",
-    "coords": [
-      24.440361,
-      120.745278
-    ],
-    "radius": 30,
-    "image": "images/lm-06.jpg",
-    "desc": "認識黑山羊的生活習性，觀察牠們活潑有趣的模樣。"
-  },
-  {
-    "id": "lm-07",
-    "name": "綿羊生態區",
-    "category": "動物生態",
-    "coords": [
-      24.440583,
-      120.746222
-    ],
-    "radius": 35,
-    "image": "images/lm-07.jpg",
-    "desc": "欣賞毛茸茸的綿羊，了解綿羊的外型與生活習性。"
-  },
-  {
-    "id": "lm-08",
-    "name": "蝴蝶生態園",
-    "category": "自然生態",
-    "coords": [
-      24.439639,
-      120.747583
-    ],
-    "radius": 35,
-    "image": "images/lm-08.jpg",
-    "desc": "欣賞各種美麗蝴蝶，認識蝴蝶的生態與成長過程。"
-  },
-  {
-    "id": "lm-09",
-    "name": "水源生態區",
-    "category": "自然生態",
-    "coords": [
-      24.442361,
-      120.742222
-    ],
-    "radius": 35,
-    "image": "images/lm-09.jpg",
-    "desc": "認識水資源與自然生態，觀察水域環境中的生物。"
-  },
-  {
-    "id": "lm-10",
-    "name": "童玩區",
-    "category": "休閒與活動",
-    "coords": [
-      24.440667,
-      120.74325
-    ],
-    "radius": 30,
-    "image": "images/lm-10.jpg",
-    "desc": "提供各種趣味童玩設施，讓大小朋友享受遊戲樂趣。"
-  },
-  {
-    "id": "lm-11",
-    "name": "乳牛育成區",
-    "category": "動物生態",
-    "coords": [
-      24.441333,
-      120.746917
-    ],
-    "radius": 35,
-    "image": "images/lm-11.jpg",
-    "desc": "了解小乳牛的成長過程，認識牧場的乳牛培育工作。"
-  },
-  {
-    "id": "lm-12",
-    "name": "服務中心／會議室",
-    "category": "服務設施",
-    "coords": [
-      24.441194,
-      120.7415
-    ],
-    "radius": 30,
-    "image": "images/lm-12.jpg",
-    "desc": "提供遊客諮詢與相關服務，也可作為活動及會議使用空間。"
-  },
-  {
-    "id": "lm-13",
-    "name": "乳牛媽媽的家",
-    "category": "動物生態",
-    "coords": [
-      24.440861,
-      120.745778
-    ],
-    "radius": 30,
-    "image": "images/lm-13.jpg",
-    "desc": "認識乳牛媽媽的生活與照顧方式，了解牛隻的繁殖與哺育。"
-  },
-  {
-    "id": "lm-14",
-    "name": "烤肉野炊區 / 牧場原墅",
-    "category": "住宿與休憩",
-    "coords": [
-      24.441167,
-      120.740111
-    ],
-    "radius": 40,
-    "image": "images/lm-14.jpg",
-    "desc": "提供戶外烤肉與野炊空間，讓遊客親近大自然的休閒時光。"
-  },
-  {
-    "id": "lm-15",
-    "name": "乳牛雕像廣場",
-    "category": "打卡地標",
-    "coords": [
-      24.441083,
-      120.741111
-    ],
-    "radius": 30,
-    "image": "images/lm-15.jpg",
-    "desc": "以乳牛雕像為特色的廣場，是遊客拍照留念的熱門地點。"
-  }
-];
 
   if (typeof L === 'undefined') {
     showDiag('<b>Leaflet 未載入：</b>外部 CDN 可能被網路封鎖，請檢查連線或按 F12 查看 Console。');
   } else {
-    // 1. 牧場多邊形邊界（由 DMS 換算）
     const RANCH_POLYGON = [
-      [24.443917, 120.738667], // 左上
-      [24.441361, 120.749028], // 右上
-      [24.435361, 120.745806], // 右下
-      [24.441944, 120.735167]  // 左下
+      [24.443917, 120.738667],
+      [24.441361, 120.749028],
+      [24.435361, 120.745806],
+      [24.441944, 120.735167]
     ];
 
     const RANCH_BOUNDS = L.latLngBounds(
@@ -436,15 +250,13 @@
     );
     const RANCH_CENTER = [24.4410, 120.7410];
 
-    // 2. 探索與迷霧參數
     const FOG_RADIUS_METERS = 35;
     const MIN_MOVE_METERS = 6;
-    const STORAGE_POINTS_KEY = 'flying_cow_fog_points_v4';
-    const STORAGE_UNLOCKED_KEY = 'flying_cow_unlocked_v4';
+    const STORAGE_POINTS_KEY = 'flying_cow_fog_points_v5';
+    const STORAGE_UNLOCKED_KEY = 'flying_cow_unlocked_v5';
 
     let LANDMARKS = [];
 
-    // 初始化地圖
     const map = L.map('map', {
       center: RANCH_CENTER,
       zoom: 17,
@@ -456,7 +268,6 @@
     });
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // 三組圖磚來源（預設國土測繪中心，本機測試最穩定）
     const nlscLayer = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
       attribution: '&copy; 國土測繪中心',
       maxZoom: 19
@@ -477,7 +288,6 @@
       'OpenStreetMap': osmLayer
     }, null, { position: 'topright' }).addTo(map);
 
-    // 繪製牧場範圍虛線外框
     L.polygon(RANCH_POLYGON, {
       color: '#198754',
       weight: 2.5,
@@ -486,7 +296,6 @@
       interactive: false
     }).addTo(map);
 
-    // 狀態資料
     let exploredPoints = JSON.parse(localStorage.getItem(STORAGE_POINTS_KEY) || '[]');
     let unlockedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_UNLOCKED_KEY) || '[]'));
     let userMarker = null;
@@ -520,7 +329,6 @@
       landmarkModal?.show();
     }
 
-    // 探索進度（依 15 個景點比例計算）
     function updateProgress() {
       const total = LANDMARKS.length;
       const unlocked = unlockedIds.size;
@@ -594,7 +402,6 @@
       }
     }
 
-    // Canvas 迷霧繪製
     const canvas = document.getElementById('fog-canvas');
     const ctx = canvas.getContext('2d');
     const mapWrapper = document.getElementById('map-wrapper');
@@ -676,7 +483,6 @@
       resizeCanvas();
     });
 
-    // GPS 追蹤
     document.getElementById('btn-locate').addEventListener('click', () => {
       const badge = document.getElementById('gps-badge');
       if (!navigator.geolocation) {
@@ -732,18 +538,17 @@
       drawFog();
     });
 
-    // 優先從 landmarks.json 讀取，失敗（如 file:// 開啟）則自動改用內建備援資料
     async function initApp() {
       try {
         const res = await fetch('./landmarks.json');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         LANDMARKS = await res.json();
+        renderLandmarks();
+        map.invalidateSize();
+        resizeCanvas();
       } catch (e) {
-        LANDMARKS = FALLBACK_LANDMARKS;
+        showDiag('<b>無法載入 landmarks.json：</b>請確認檔案存在，並透過 Live Server 或 HTTPS 網站開啟。');
       }
-      renderLandmarks();
-      map.invalidateSize();
-      resizeCanvas();
     }
 
     initApp();
