@@ -59,6 +59,7 @@ body { min-width: 280px; }
 .page-heading h1 { font-size: clamp(2rem, 6vw, 3.6rem); }
 .page-heading > p:last-child { color: #405b4d; margin-top: .8rem; }
 .quiz-qr-dialog { width: min(25rem, calc(100% - 2rem)); }
+.quiz-qr-dialog:not([open]) { display: none; }
 .quiz-qr-dialog::backdrop { background: rgb(22 40 31 / .65); }
 .target-caption { display: block; color: var(--pine); font-weight: 700; padding: .55rem; }
 .target-thumbnail { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: .75rem; display: block; }
