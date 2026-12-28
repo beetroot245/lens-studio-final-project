@@ -540,14 +540,14 @@
 
     async function initApp() {
       try {
-        const res = await fetch('./landmarks.json');
+        const res = await fetch('./maplandmark.json');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         LANDMARKS = await res.json();
         renderLandmarks();
         map.invalidateSize();
         resizeCanvas();
       } catch (e) {
-        showDiag('<b>無法載入 landmarks.json：</b>請確認檔案存在，並透過 Live Server 或 HTTPS 網站開啟。');
+        showDiag('<b>無法載入 maplandmark.json：</b>請確認檔案存在，並透過 Live Server 或 HTTPS 網站開啟。');
       }
     }
 
