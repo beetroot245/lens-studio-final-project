@@ -87,10 +87,14 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       border: 2px solid #fff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease;
+    }
+    .landmark-pin:hover {
+      transform: scale(1.12);
     }
     .landmark-pin.locked {
       background: #6c757d;
@@ -99,6 +103,14 @@
     .landmark-pin.unlocked {
       background: #198754;
       color: #fff;
+    }
+
+    .landmark-modal-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background-color: #e9ecef;
+      border-radius: 12px;
     }
   </style>
 </head>
@@ -111,7 +123,7 @@
       <a class="navbar-brand fw-bold fs-6 mb-0" href="#">🐮 飛牛牧場迷霧地圖</a>
       <div class="d-flex gap-1 gap-sm-2">
         <button id="btn-landmarks" class="btn btn-light btn-sm text-success fw-bold" data-bs-toggle="offcanvas" data-bs-target="#landmarkDrawer">
-          景點 <span id="unlocked-badge">0/5</span>
+          景點 <span id="unlocked-badge">0/15</span>
         </button>
         <button id="btn-test-mode" class="btn btn-outline-light btn-sm">模擬走動</button>
         <button id="btn-reset" class="btn btn-warning btn-sm fw-bold">重置</button>
@@ -148,20 +160,46 @@
       </div>
 
       <small class="text-muted d-block mt-2 text-center" id="status-hint">
-        開「模擬走動」後點地圖可測試；HTTPS 環境下可抓手機 GPS
+        點選景點標記可看介紹與照片；開「模擬走動」後點地圖可測試解鎖
       </small>
     </div>
   </div>
 </div>
 
 <!-- 景點清單 Offcanvas 抽屜 -->
-<div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="landmarkDrawer" style="height: 55vh;">
+<div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="landmarkDrawer" style="height: 60vh;">
   <div class="offcanvas-header border-bottom">
-    <h5 class="offcanvas-title fw-bold">牧場重點景點集章</h5>
+    <h5 class="offcanvas-title fw-bold">牧場重點景點集章（共 15 處）</h5>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
   </div>
   <div class="offcanvas-body p-0">
     <ul class="list-group list-group-flush" id="landmark-list"></ul>
+  </div>
+</div>
+
+<!-- 景點詳情 Modal（照片 + 介紹） -->
+<div class="modal fade" id="landmarkModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header border-0 pb-1">
+        <div>
+          <span class="badge bg-light text-success border border-success mb-1" id="modal-category">分類</span>
+          <h5 class="modal-title fw-bold mb-0" id="modal-title">景點名稱</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <img id="modal-image" class="landmark-modal-img mb-3" src="" alt="景點照片">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge" id="modal-status">未到訪</span>
+          <small class="text-muted" id="modal-coords"></small>
+        </div>
+        <p class="mb-0 text-secondary" id="modal-desc"></p>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-success w-100 fw-bold" data-bs-dismiss="modal">關閉視窗</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -188,6 +226,199 @@
     diagAlert.innerHTML = msg;
   }
 
+  // 預設圖片佔位 SVG（當尚未放置實體照片檔時自動顯示，避免破圖）
+  const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+      <rect width="800" height="450" fill="#e9f2ec"/>
+      <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#198754" font-family="sans-serif" font-size="30" font-weight="bold">🐮 飛牛牧場景點照片</text>
+      <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#5c7065" font-family="sans-serif" font-size="18">請將對應圖片放入 images/ 資料夾</text>
+    </svg>`
+  );
+
+  // 內建備援資料（若直接用 file:// 開啟無法 fetch landmarks.json 時自動啟用）
+  const FALLBACK_LANDMARKS = [
+  {
+    "id": "lm-01",
+    "name": "飛牛餐廳／紀念品",
+    "category": "餐飲與購物",
+    "coords": [
+      24.440694,
+      120.741889
+    ],
+    "radius": 30,
+    "image": "images/lm-01.jpg",
+    "desc": "提供美味餐點與牧場特色商品，讓遊客享受美食並選購紀念品。"
+  },
+  {
+    "id": "lm-02",
+    "name": "FLYING COW（乳製品兌換處）",
+    "category": "餐飲與購物",
+    "coords": [
+      24.440972,
+      120.74175
+    ],
+    "radius": 28,
+    "image": "images/lm-02.jpg",
+    "desc": "可兌換牧場特色乳製品，品嚐新鮮香濃的牛乳風味。"
+  },
+  {
+    "id": "lm-03",
+    "name": "草原活動區",
+    "category": "休閒與活動",
+    "coords": [
+      24.441,
+      120.742583
+    ],
+    "radius": 40,
+    "image": "images/lm-03.jpg",
+    "desc": "寬廣的綠色草原，適合休閒散步、拍照及參與戶外活動。"
+  },
+  {
+    "id": "lm-04",
+    "name": "乳牛生態區",
+    "category": "動物生態",
+    "coords": [
+      24.441056,
+      120.743944
+    ],
+    "radius": 35,
+    "image": "images/lm-04.jpg",
+    "desc": "近距離觀察乳牛的生活環境，認識乳牛的外型與習性。"
+  },
+  {
+    "id": "lm-05",
+    "name": "兔寶寶的家",
+    "category": "動物生態",
+    "coords": [
+      24.440083,
+      120.744889
+    ],
+    "radius": 30,
+    "image": "images/lm-05.jpg",
+    "desc": "可觀察可愛兔子的日常生活，近距離感受小動物的魅力。"
+  },
+  {
+    "id": "lm-06",
+    "name": "黑山羊生態區",
+    "category": "動物生態",
+    "coords": [
+      24.440361,
+      120.745278
+    ],
+    "radius": 30,
+    "image": "images/lm-06.jpg",
+    "desc": "認識黑山羊的生活習性，觀察牠們活潑有趣的模樣。"
+  },
+  {
+    "id": "lm-07",
+    "name": "綿羊生態區",
+    "category": "動物生態",
+    "coords": [
+      24.440583,
+      120.746222
+    ],
+    "radius": 35,
+    "image": "images/lm-07.jpg",
+    "desc": "欣賞毛茸茸的綿羊，了解綿羊的外型與生活習性。"
+  },
+  {
+    "id": "lm-08",
+    "name": "蝴蝶生態園",
+    "category": "自然生態",
+    "coords": [
+      24.439639,
+      120.747583
+    ],
+    "radius": 35,
+    "image": "images/lm-08.jpg",
+    "desc": "欣賞各種美麗蝴蝶，認識蝴蝶的生態與成長過程。"
+  },
+  {
+    "id": "lm-09",
+    "name": "水源生態區",
+    "category": "自然生態",
+    "coords": [
+      24.442361,
+      120.742222
+    ],
+    "radius": 35,
+    "image": "images/lm-09.jpg",
+    "desc": "認識水資源與自然生態，觀察水域環境中的生物。"
+  },
+  {
+    "id": "lm-10",
+    "name": "童玩區",
+    "category": "休閒與活動",
+    "coords": [
+      24.440667,
+      120.74325
+    ],
+    "radius": 30,
+    "image": "images/lm-10.jpg",
+    "desc": "提供各種趣味童玩設施，讓大小朋友享受遊戲樂趣。"
+  },
+  {
+    "id": "lm-11",
+    "name": "乳牛育成區",
+    "category": "動物生態",
+    "coords": [
+      24.441333,
+      120.746917
+    ],
+    "radius": 35,
+    "image": "images/lm-11.jpg",
+    "desc": "了解小乳牛的成長過程，認識牧場的乳牛培育工作。"
+  },
+  {
+    "id": "lm-12",
+    "name": "服務中心／會議室",
+    "category": "服務設施",
+    "coords": [
+      24.441194,
+      120.7415
+    ],
+    "radius": 30,
+    "image": "images/lm-12.jpg",
+    "desc": "提供遊客諮詢與相關服務，也可作為活動及會議使用空間。"
+  },
+  {
+    "id": "lm-13",
+    "name": "乳牛媽媽的家",
+    "category": "動物生態",
+    "coords": [
+      24.440861,
+      120.745778
+    ],
+    "radius": 30,
+    "image": "images/lm-13.jpg",
+    "desc": "認識乳牛媽媽的生活與照顧方式，了解牛隻的繁殖與哺育。"
+  },
+  {
+    "id": "lm-14",
+    "name": "烤肉野炊區 / 牧場原墅",
+    "category": "住宿與休憩",
+    "coords": [
+      24.441167,
+      120.740111
+    ],
+    "radius": 40,
+    "image": "images/lm-14.jpg",
+    "desc": "提供戶外烤肉與野炊空間，讓遊客親近大自然的休閒時光。"
+  },
+  {
+    "id": "lm-15",
+    "name": "乳牛雕像廣場",
+    "category": "打卡地標",
+    "coords": [
+      24.441083,
+      120.741111
+    ],
+    "radius": 30,
+    "image": "images/lm-15.jpg",
+    "desc": "以乳牛雕像為特色的廣場，是遊客拍照留念的熱門地點。"
+  }
+];
+
   if (typeof L === 'undefined') {
     showDiag('<b>Leaflet 未載入：</b>外部 CDN 可能被網路封鎖，請檢查連線或按 F12 查看 Console。');
   } else {
@@ -203,27 +434,20 @@
       [24.4348, 120.7346],
       [24.4445, 120.7496]
     );
-    const RANCH_CENTER = [24.439639, 120.742097];
+    const RANCH_CENTER = [24.4410, 120.7410];
 
     // 2. 探索與迷霧參數
-    const FOG_RADIUS_METERS = 40;
-    const MIN_MOVE_METERS = 8;
-    const STORAGE_POINTS_KEY = 'flying_cow_fog_points_single';
-    const STORAGE_UNLOCKED_KEY = 'flying_cow_unlocked_single';
+    const FOG_RADIUS_METERS = 35;
+    const MIN_MOVE_METERS = 6;
+    const STORAGE_POINTS_KEY = 'flying_cow_fog_points_v4';
+    const STORAGE_UNLOCKED_KEY = 'flying_cow_unlocked_v4';
 
-    // 3. 重點景點清單（5 個範例點，每解鎖 1 個 = +20% 進度）
-    const LANDMARKS = [
-      { id: 'lm-1', name: '景點 1（待替換）', coords: [24.4420, 120.7378], radius: 35, desc: '請替換為實際景點座標' },
-      { id: 'lm-2', name: '景點 2（待替換）', coords: [24.4410, 120.7405], radius: 35, desc: '請替換為實際景點座標' },
-      { id: 'lm-3', name: '景點 3（待替換）', coords: [24.4398, 120.7422], radius: 35, desc: '請替換為實際景點座標' },
-      { id: 'lm-4', name: '景點 4（待替換）', coords: [24.4388, 120.7442], radius: 35, desc: '請替換為實際景點座標' },
-      { id: 'lm-5', name: '景點 5（待替換）', coords: [24.4375, 120.7458], radius: 35, desc: '請替換為實際景點座標' }
-    ];
+    let LANDMARKS = [];
 
     // 初始化地圖
     const map = L.map('map', {
       center: RANCH_CENTER,
-      zoom: 16,
+      zoom: 17,
       minZoom: 15,
       maxZoom: 19,
       maxBounds: RANCH_BOUNDS,
@@ -269,7 +493,34 @@
     let watchId = null;
     let isTestMode = false;
 
-    // 探索進度（依景點比例計算）
+    const landmarkMarkers = {};
+    const toastEl = document.getElementById('unlock-toast');
+    const unlockToast = typeof bootstrap !== 'undefined' ? new bootstrap.Toast(toastEl, { delay: 2600 }) : null;
+    const modalEl = document.getElementById('landmarkModal');
+    const landmarkModal = typeof bootstrap !== 'undefined' ? new bootstrap.Modal(modalEl) : null;
+
+    function openLandmarkDetail(lm) {
+      const unlocked = unlockedIds.has(lm.id);
+      document.getElementById('modal-category').textContent = lm.category || '牧場景點';
+      document.getElementById('modal-title').textContent = lm.name;
+      document.getElementById('modal-desc').textContent = lm.desc || '';
+      document.getElementById('modal-coords').textContent = `${lm.coords[0].toFixed(5)}, ${lm.coords[1].toFixed(5)}`;
+
+      const statusEl = document.getElementById('modal-status');
+      statusEl.className = `badge ${unlocked ? 'bg-success' : 'bg-secondary'}`;
+      statusEl.textContent = unlocked ? '✅ 已探索解鎖' : '🔒 尚未到訪';
+
+      const imgEl = document.getElementById('modal-image');
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = PLACEHOLDER_IMG;
+      };
+      imgEl.src = lm.image || PLACEHOLDER_IMG;
+
+      landmarkModal?.show();
+    }
+
+    // 探索進度（依 15 個景點比例計算）
     function updateProgress() {
       const total = LANDMARKS.length;
       const unlocked = unlockedIds.size;
@@ -280,13 +531,6 @@
       document.getElementById('progress-bar').style.width = `${Math.min(100, pct)}%`;
       document.getElementById('unlocked-badge').textContent = `${unlocked}/${total}`;
     }
-
-    // 景點 Markers 與清單抽屜
-    const landmarkMarkers = {};
-    const toastEl = document.getElementById('unlock-toast');
-    const unlockToast = typeof bootstrap !== 'undefined'
-      ? new bootstrap.Toast(toastEl, { delay: 2600 })
-      : null;
 
     function renderLandmarks() {
       const listEl = document.getElementById('landmark-list');
@@ -305,7 +549,7 @@
         if (!landmarkMarkers[lm.id]) {
           landmarkMarkers[lm.id] = L.marker(lm.coords, { icon, zIndexOffset: 600 })
             .addTo(map)
-            .bindPopup(`<b>${lm.name}</b><br><small>${lm.desc}</small>`);
+            .on('click', () => openLandmarkDetail(lm));
         } else {
           landmarkMarkers[lm.id].setIcon(icon);
         }
@@ -314,16 +558,16 @@
         li.className = 'list-group-item d-flex justify-content-between align-items-center';
         li.style.cursor = 'pointer';
         li.innerHTML = `
-          <div>
-            <div class="fw-bold">${unlocked ? '✅' : '🔒'} ${lm.name}</div>
-            <small class="text-muted">${lm.desc}</small>
+          <div class="me-2">
+            <div class="fw-bold">${unlocked ? '✅' : '🔒'} ${idx + 1}. ${lm.name}</div>
+            <small class="text-muted">${lm.category || ''} · ${lm.desc}</small>
           </div>
-          <span class="badge ${unlocked ? 'bg-success' : 'bg-secondary'}">${unlocked ? '已解鎖' : '未到訪'}</span>
+          <span class="badge ${unlocked ? 'bg-success' : 'bg-secondary'} flex-shrink-0">${unlocked ? '已解鎖' : '未到訪'}</span>
         `;
         li.addEventListener('click', () => {
           map.setView(lm.coords, 18);
-          landmarkMarkers[lm.id].openPopup();
           bootstrap.Offcanvas.getInstance(document.getElementById('landmarkDrawer'))?.hide();
+          openLandmarkDetail(lm);
         });
         listEl.appendChild(li);
       });
@@ -336,7 +580,7 @@
       let newlyUnlocked = false;
 
       LANDMARKS.forEach(lm => {
-        if (!unlockedIds.has(lm.id) && cur.distanceTo(lm.coords) <= (lm.radius || 35)) {
+        if (!unlockedIds.has(lm.id) && cur.distanceTo(lm.coords) <= (lm.radius || 30)) {
           unlockedIds.add(lm.id);
           newlyUnlocked = true;
           document.getElementById('unlock-toast-msg').textContent = `🎉 解鎖景點：${lm.name}`;
@@ -462,7 +706,7 @@
     });
 
     document.getElementById('btn-center').addEventListener('click', () => {
-      map.setView(RANCH_CENTER, 16);
+      map.setView(RANCH_CENTER, 17);
     });
 
     const btnTest = document.getElementById('btn-test-mode');
@@ -488,10 +732,21 @@
       drawFog();
     });
 
-    // 啟動
-    renderLandmarks();
-    map.invalidateSize();
-    resizeCanvas();
+    // 優先從 landmarks.json 讀取，失敗（如 file:// 開啟）則自動改用內建備援資料
+    async function initApp() {
+      try {
+        const res = await fetch('./landmarks.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        LANDMARKS = await res.json();
+      } catch (e) {
+        LANDMARKS = FALLBACK_LANDMARKS;
+      }
+      renderLandmarks();
+      map.invalidateSize();
+      resizeCanvas();
+    }
+
+    initApp();
     window.addEventListener('load', () => {
       map.invalidateSize();
       resizeCanvas();
