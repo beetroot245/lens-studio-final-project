@@ -1,36 +1,35 @@
 # 飛牛牧場生態探索
 
-第一階段可測試一題紅屋頂標記問答和一張乳牛圖鑑。網站在瀏覽器內讀取照片，使用 COCO-SSD 的 `cow` 類別辨識家牛。正式分類若要分辨乳牛和其他用途的牛，需要進一步調整模型。
+四頁 Bootstrap 網站。首頁、問答、生態圖鑑和迷霧地圖可用手機或桌機開啟。作答、物種收藏及探索進度記在目前瀏覽器。
 
 ## 本機試玩
 
-在這個資料夾執行：
+在專案根目錄執行：
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-1. 用 Chrome 或 Edge 開啟 [http://localhost:8000](http://localhost:8000)。手機請使用這份靜態網站的 HTTPS 測試網址。手機的 `localhost` 代表手機本身，直接用電腦的 HTTP 區網 IP 通常無法開啟相機。
-2. 另一個螢幕開啟 [紅屋頂標記](assets/barn-marker.jpg) 或印成橫式圖卡。點網站的「開啟相機」，將整張標記拍入畫面。辨識成功後回答是非題。
-3. 用「選取照片」上傳 [乳牛測試照](assets/cattle-test.jpg)，或用手機的「拍照」。若辨識到家牛，圖鑑應從灰色變彩色，進度顯示 `1 / 1`。重新整理後進度會保留。同一張標記照也可以作為辨識的反例，應提示未辨識到牛隻。
-4. 首次開啟圖像追蹤與辨識需要網路。清除網站資料可重測從 `0 / 1` 開始的流程。
+開啟 [http://localhost:8000/](http://localhost:8000/)。問答頁可以先開啟「試玩題庫」完成任一組題目。圖鑑頁可用 [乳牛測試照片](assets/cattle-test.jpg) 和 [非動植物的建築照片](assets/barn-marker.jpg) 測試辨識。地圖頁切換「展示模式」後，拖動黃色位置標記或點方向按鈕，接近區域即可點亮。實地與展示紀錄分開。
 
-## GitHub Pages 試玩
+## GitHub Pages 與手機
 
-將 `index.html`、`styles.css`、`app.js`、`scanner.js`、`camera-config.js` 和 `assets/` 放在 GitHub Pages 的發布目錄根目錄，就能用 Pages 產生的 HTTPS 網址在手機開相機。預設的 MindAR 模式可以直接掃圖，免登入。
+把四個 HTML 檔、根目錄的 JS、CSS 與 `assets/` 放進 Pages 發布目錄。保留檔案與資料夾相對路徑。Bootstrap 與辨識模型由 CDN 載入，無須安裝套件或建置。用手機 Safari 或 Chrome 開啟 Pages 的 HTTPS 網址。相機和定位分別在點選功能時請求權限。既有 Pages 網址是 [beetroot245.github.io/lens-studio-final-project](https://beetroot245.github.io/lens-studio-final-project/)。
 
-## 接上 Lens Studio
+## 用 Lens Studio 啟用掃描
 
-空白 Camera Kit 設定會使用 MindAR 網頁測試模式。三項 Camera Kit 設定填妥後，「開啟相機」會改載入同一頁面的 Lens，問答由 Lens 顯示和處理。
+目前網站和 Lens 腳本都採 `marker_found` 事件，Camera Kit 專案設定留在 [camera-config.js](camera-config.js)。場景的兩個標記與 Remote Service Module 需要在 Lens Studio 綁定後發布。
 
-1. 用 Lens Studio 開啟 [Red Roof Challenge.esproj](<lens-studio/Red Roof Challenge/Red Roof Challenge.esproj>)。場景已匯入建築照片作為 Image Marker，並加上問答腳本。
-2. 如需重測，在 Preview 的媒體選單選「Import From Files」，載入 [紅屋頂標記](assets/barn-marker.jpg)。看到題目後，點畫面左半邊選「是」，右半邊選「否」。點 Preview 的重設圖示可以重玩。
-3. 若之後需要在網頁使用原生 Lens，可以依 Snap 的 Camera Kit Web 文件取得 Web Staging API Token、Lens ID 和 Lens Group ID，填入 [camera-config.js](camera-config.js)，並將 GitHub Pages 的 HTTPS 來源加入 Snap 的 Trusted Origins。
+1. 以組員的 Snap 開發者組織在 [My Lenses API 頁面](https://my-lenses.snapchat.com/apis) 建立一個目標為 `CAMERA_KIT` 的 API Spec。新增 endpoint ID `marker_found`，包含字串參數 `building_id`。記下 API Spec ID。
+2. 在 Lens Studio 開啟 [Red Roof Challenge.esproj](<lens-studio/Red Roof Challenge/Red Roof Challenge.esproj>)。保留既有紅屋頂 Image Marker，新增一個 Marker Tracking 物件，使用專案 Assets 內的 `wood-marker.jpg` 當 Image Marker。[尖頂木屋](assets/wood-marker.jpg) 和 [紅屋頂標記](assets/barn-marker.jpg) 也可從網站素材開啟或列印。
+3. 從 Lens Studio Asset Library 匯入 API Spec 的 Remote Service Module。把 [WebMarkerBridge.js](<lens-studio/Red Roof Challenge/Assets/WebMarkerBridge.js>) 掛到場景物件，指定尖頂木屋 tracker 到 `woodTracker`，紅屋頂 tracker 到 `barnTracker`，並指定 `remoteServiceModule`。在準備發布的版本停用舊的 `BarnQuiz` ScriptComponent，網頁會顯示題目。
+4. 在 Lens Studio 預覽確認兩個 tracker 各自能追蹤圖卡。發布 Lens，加入指定 Camera Kit Lens Group，並在 Snap 開發者入口配置可使用該群組的 Web App、Web Staging API Token 與 Trusted Origin `https://beetroot245.github.io`。用 HTTPS 驗收，Staging 版可能顯示浮水印。
+5. 在 `camera-config.js` 設定 Lens ID、Lens Group ID 和 API Spec ID。本機測試時，把 Web Staging API Token 填入 `camera-token.local.js` 的 `export default "";`，並在 Snap 的 Staging Trusted Origins 加入實際使用的本機來源，例如 `http://localhost:8000`。本機 Token 檔已由 Git 忽略，網頁只在本機來源載入它。公開 GitHub Pages 使用獲准的 Web Production API Token，並在 Production 加入 GitHub Pages 的來源。再用手機分別掃兩張照片和兩棟實體。實體請從接近照片的角度開始測試。
 
-參考 [Lens Studio Marker Tracking](https://docs.lensstudio.com/develop/capabilities/ar/world/marker-tracking)、[Camera Kit Web Setup](https://docs.lensstudio.com/develop/camera-kit/web/web-configuration)。
+參考 [Snap Camera Kit Web Remote API](https://docs.lensstudio.com/develop/camera-kit/web/remote-api)、[Lens Studio Marker Tracking](https://docs.lensstudio.com/develop/capabilities/ar/world/marker-tracking) 與 [Snap App 審查及 Trusted Origins](https://docs.lensstudio.com/publish/app-review-and-release/release-app)。
 
-## 圖像與資料
+## 內容與驗收
 
-- 建築圖像標記裁自小組提供的建築照片。
-- 乳牛測試照為 Scott Bauer / USDA 公有領域照片。[Wikimedia Commons 原圖](https://commons.wikimedia.org/wiki/File:Holstein_dairy_cows.jpg)
-- 物種資料參考 [iNaturalist 家牛條目](https://www.inaturalist.org/taxa/74113)。
+- `content.js` 保存兩組題目及 12 張物種卡。其中家鴨照片是家養型參考，林緣植物與蝴蝶仍需現勘確認。卡片標註原照片及授權。家山羊採用 Asivechowdhury 的黑山羊同物種參考照，其他卡片使用 iNaturalist 照片。乳牛測試照為 Scott Bauer / USDA 公有領域照片。[黑山羊原圖](https://commons.wikimedia.org/wiki/File:Black_Goat.jpg) · [乳牛原圖](https://commons.wikimedia.org/wiki/File:Holstein_dairy_cows.jpg)
+- 第一版使用 [MobileCLIP S0](https://huggingface.co/Xenova/mobileclip_s0) 在瀏覽器比對圖鑑參考照及物種名稱。照片高度相似且能拉開差距時可收藏，其他情形須由照片相似度和物種名稱辨識共同確認。家牛另有 COCO-SSD 高分辨識作補充。模型會在首次使用下載，照片留在本機。12 類的實地成效需用獨立照片驗收。
+- 地圖依 [官方園區導覽](https://www.flyingcow.com.tw/information/index.php?index_id=6) 整理六區。實地位置先以公開園區座標對齊示意圖，六區座標與園內實際距離須現勘校正。原型須收到兩筆連續合格定位才記錄解鎖。

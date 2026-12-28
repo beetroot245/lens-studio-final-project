@@ -3,87 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>飛牛牧場｜探索手冊</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <title>首頁｜飛牛牧場生態探索</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✳</span> 飛牛牧場<span class="brand-divider"> / </span>探索手冊</a>
-    <nav aria-label="主要導覽"><a href="#challenge">AR 挑戰</a><a href="#collection">我的圖鑑</a></nav>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✿</span> 飛牛牧場<span class="brand-sub">生態探索</span></a>
+      <nav class="nav nav-pills" aria-label="主要導覽">
+        <a class="nav-link active" href="index.html" aria-current="page">首頁</a>
+        <a class="nav-link" href="quiz.html">問答挑戰</a>
+        <a class="nav-link" href="collection.html">生態圖鑑</a>
+        <a class="nav-link" href="map.html">迷霧地圖</a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="title">
-      <div class="hero-content">
-        <h1 id="title">飛牛牧場<br>生態探索</h1>
-        <p>對準紅屋頂建築的圖像標記解鎖問答，再拍一張牛的照片，收藏你的第一張圖鑑。</p>
-        <div class="actions">
-          <a class="button primary" href="#challenge">開始 AR 挑戰 <span aria-hidden="true">↗</span></a>
-          <a class="button glass" href="#collection">查看圖鑑</a>
-        </div>
+  <main class="container">
+    <section class="home-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">苗栗通霄・飛牛牧場</p>
+        <h1>把牧場走成<br>你的探索筆記</h1>
+        <p>掃描建築、拍下動植物，沿著園區步道點亮地圖。從三個玩法自由出發，認識乳牛、草原和林緣的生物。</p>
+        <a class="btn btn-light btn-lg" href="#explore">選擇探索玩法 <span aria-hidden="true">↓</span></a>
+      </div>
+      <img src="assets/barn-marker.jpg" alt="飛牛牧場紅屋頂建築與山林">
+    </section>
+    <section id="explore" class="section-space">
+      <h2 class="section-title">選擇你的玩法</h2>
+      <div class="row row-cols-1 row-cols-lg-3 g-3">
+        <div class="col"><a class="mode-card h-100" href="quiz.html">
+          <span class="mode-icon" aria-hidden="true">◎</span><h3>機智問答＋科普</h3>
+          <p>對準建築掃描，回答牧場、動物與特色產品的問題。</p>
+          <span id="home-quiz" class="mode-progress"></span>
+        </a></div>
+        <div class="col"><a class="mode-card h-100" href="collection.html">
+          <span class="mode-icon" aria-hidden="true">✿</span><h3>生態圖鑑</h3>
+          <p>看提示找生物，拍照辨識，把灰色照片變回彩色。</p>
+          <span id="home-collection" class="mode-progress"></span>
+        </a></div>
+        <div class="col"><a class="mode-card h-100" href="map.html">
+          <span class="mode-icon" aria-hidden="true">◇</span><h3>迷霧地圖</h3>
+          <p>沿著園區走出自己的路線，點亮走過的區域與地標。</p>
+          <span id="home-map" class="mode-progress"></span>
+        </a></div>
       </div>
     </section>
-    <div class="activities">
-      <section class="panel" id="challenge" aria-labelledby="challenge-title">
-        <h2 id="challenge-title">掃描圖像挑戰</h2>
-        <p class="description">在另一台裝置顯示標記，或將它印出來。用相機對準整張圖。</p>
-        <div class="marker">
-          <img src="./assets/barn-marker.jpg" alt="紅色屋頂、白色山牆與木圍欄的建築圖像標記" width="1200" height="740">
-          <a href="./assets/barn-marker.jpg" target="_blank" rel="noopener">開啟標記大圖 ↗</a>
-        </div>
-        <button type="button" id="scan" class="button primary">開啟相機</button>
-        <p id="scan-mode" class="note"></p>
-        <p id="scan-status" class="status" role="status"></p>
-      </section>
-      <section class="panel" id="collection" aria-labelledby="collection-title">
-        <div class="panel-heading">
-          <h2 id="collection-title">我的生態圖鑑</h2>
-          <span id="progress" class="progress" aria-label="圖鑑收集進度">0 / 1</span>
-        </div>
-        <p class="description">拍攝或選取清楚的牛隻照片。辨識成功後，圖鑑會由灰色轉為彩色。</p>
-        <article id="cattle-card" class="animal-card">
-          <img src="./assets/cattle-test.jpg" alt="草地上的黑白乳牛" width="640" height="438">
-          <div class="card-details">
-            <div><h3>乳牛</h3><i>Bos taurus</i></div>
-            <span id="card-state">未解鎖</span>
-          </div>
-          <div id="species-details" hidden>
-            <p>可以觀察牛的體型、耳朵和毛色。照片辨識以家牛為單位。</p>
-            <a href="https://www.inaturalist.org/taxa/74113" target="_blank" rel="noopener">iNaturalist 家牛資料 ↗</a>
-          </div>
-        </article>
-        <div class="actions photo-actions">
-          <button type="button" id="upload" class="button primary">選取照片</button>
-          <button type="button" id="capture" class="button secondary">拍照</button>
-          <input id="photo-file" type="file" accept="image/*" hidden>
-          <input id="camera-file" type="file" accept="image/*" capture="environment" hidden>
-        </div>
-        <p id="photo-status" class="status" role="status"></p>
-        <a class="note sample" href="./assets/cattle-test.jpg" download="cattle-test.jpg">下載乳牛測試照</a>
-      </section>
-    </div>
+    <section class="panel section-space">
+      <h2 class="section-title">認識飛牛牧場</h2>
+      <p>飛牛牧場位在苗栗縣通霄鎮，前身是中部青年酪農村。「飛」代表蝴蝶，「牛」代表乳牛。園區從開闊草原延伸到林緣和水域，提供觀察乳牛、家兔、山羊與蝴蝶的機會。</p>
+      <a href="https://www.taiwan.net.tw/m1.aspx?id=r109&amp;sno=0001110" target="_blank" rel="noopener">閱讀觀光署的牧場介紹 ↗</a>
+    </section>
   </main>
-  <footer><span>飛牛牧場生態探索</span><a href="https://commons.wikimedia.org/wiki/File:Holstein_dairy_cows.jpg" target="_blank" rel="noopener">乳牛照片 · Scott Bauer / USDA · 公有領域</a></footer>
-  <dialog id="scanner" aria-labelledby="scanner-title">
-    <div class="dialog-head">
-      <h2 id="scanner-title">紅屋頂建築挑戰</h2>
-      <form method="dialog"><button class="button secondary" type="submit">關閉</button></form>
-    </div>
-    <div id="camera-view" class="camera-view">
-      <video id="camera" playsinline muted hidden></video>
-      <canvas id="lens-view" hidden></canvas>
-      <div id="reticle" class="reticle" aria-hidden="true" hidden></div>
-      <p id="camera-status" role="status">正在準備相機…</p>
-    </div>
-    <section id="quiz" class="quiz" aria-labelledby="question" hidden>
-      <p class="note">已辨識標記</p>
-      <h3 id="question" tabindex="-1">照片中的建築，屋頂是紅色的。</h3>
-      <div class="actions">
-        <button class="button primary answer" type="button" data-answer="true">是</button>
-        <button class="button secondary answer" type="button" data-answer="false">否</button>
-      </div>
-      <p id="answer-result" class="status" role="status"></p>
-    </section>
-  </dialog>
+  <footer class="container site-footer d-flex flex-wrap justify-content-between gap-2">
+    <span>飛牛牧場生態探索・學生專題</span>
+    <a href="https://www.flyingcow.com.tw/information/index.php?index_id=6" target="_blank" rel="noopener">牧場官方園區導覽 ↗</a>
+  </footer>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

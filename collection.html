@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生態圖鑑｜飛牛牧場生態探索</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✿</span> 飛牛牧場<span class="brand-sub">生態探索</span></a>
+      <nav class="nav nav-pills" aria-label="主要導覽">
+        <a class="nav-link" href="index.html">首頁</a>
+        <a class="nav-link" href="quiz.html">問答挑戰</a>
+        <a class="nav-link active" href="collection.html" aria-current="page">生態圖鑑</a>
+        <a class="nav-link" href="map.html">迷霧地圖</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="page-heading">
+      <p class="eyebrow">牧場物種觀察</p>
+      <h1>生態圖鑑</h1>
+      <p>循著提示尋找 6 種動物和 6 種植物。讓主體清楚入鏡，辨識成功後即可收藏。</p>
+    </div>
+    <section class="panel mb-4" aria-labelledby="capture-title">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <h2 id="capture-title" class="h5 mb-0">辨識你的發現</h2>
+        <output class="progress-tag" id="collection-count"></output>
+      </div>
+      <p class="my-3">照片在此裝置上處理，初次辨識需連線載入模型。</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary" data-input="capture-photo">拍照</button>
+        <button type="button" class="btn btn-outline-primary" data-input="choose-photo">選擇照片</button>
+        <input id="capture-photo" type="file" accept="image/*" capture="environment" hidden>
+        <input id="choose-photo" type="file" accept="image/*" hidden>
+      </div>
+      <div id="photo-result" class="photo-result mt-3" hidden>
+        <img id="photo-preview" alt="待辨識的照片">
+        <p id="photo-status" class="mb-0" role="status"></p>
+      </div>
+    </section>
+    <section aria-label="物種卡片">
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-3" aria-label="依類別篩選">
+        <button class="btn btn-outline-primary active" type="button" aria-pressed="true" data-filter="all">全部</button>
+        <button class="btn btn-outline-primary" type="button" aria-pressed="false" data-filter="D">動物</button>
+        <button class="btn btn-outline-primary" type="button" aria-pressed="false" data-filter="P">植物</button>
+      </div>
+      <div id="species-grid" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-3"></div>
+    </section>
+  </main>
+  <footer class="container site-footer d-flex flex-wrap justify-content-between gap-2">
+    <span>飛牛牧場生態探索・學生專題</span>
+    <a href="https://www.flyingcow.com.tw/information/index.php?index_id=6" target="_blank" rel="noopener">牧場官方園區導覽 ↗</a>
+  </footer>
+  <script type="module" src="collection.js"></script>
+</body>
+</html>
