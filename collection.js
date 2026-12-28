@@ -1,4 +1,4 @@
-import { species } from "./content.js";
+import { species } from "./content.js?v=animals";
 import { collected, count, record, sourceLink } from "./state.js";
 
 const grid = document.querySelector("#species-grid");
@@ -6,14 +6,12 @@ const result = document.querySelector("#photo-result");
 const preview = document.querySelector("#photo-preview");
 const status = document.querySelector("#photo-status");
 const photoButtons = [...document.querySelectorAll("[data-input]")];
-const filters = [...document.querySelectorAll("[data-filter]")];
 const rejectLabels = [
   "person", "farm building", "empty pasture", "landscape", "dog", "cat", "chicken",
   "other bird", "goose", "another butterfly", "unidentified green tree leaves",
   "another plant", "group of different subjects", "blurry photo",
 ];
 const labels = [...species.map((entry) => entry.label), ...rejectLabels];
-let activeFilter = "all";
 let classifierPromise;
 let cattleDetectorPromise;
 let previewUrl;
@@ -38,7 +36,7 @@ function makeCard(entry) {
   body.className = "card-body";
   const statusLabel = document.createElement("small");
   statusLabel.className = "eyebrow";
-  statusLabel.textContent = (entry.id.startsWith("D") ? "動物" : "植物") + (unlocked ? "・已收藏" : "・待解鎖");
+  statusLabel.textContent = unlocked ? "動物・已收藏" : "動物・待解鎖";
   const title = document.createElement("h2");
   title.className = "card-title mt-1";
   title.textContent = unlocked ? entry.name : "尋找提示";
@@ -78,7 +76,7 @@ function makeCard(entry) {
 
 function render() {
   document.querySelector("#collection-count").textContent = count("species", species.map(({ id }) => id)) + " / " + species.length + " 已收藏";
-  grid.replaceChildren(...species.filter(({ id }) => activeFilter === "all" || id.startsWith(activeFilter)).map(makeCard));
+  grid.replaceChildren(...species.map(makeCard));
 }
 
 async function boundedImage(file) {
@@ -214,11 +212,7 @@ async function recognize(file) {
     }
     const isNew = record("species", entry.id);
     status.textContent = isNew ? "已解鎖「" + entry.name + "」。" : "辨識到「" + entry.name + "」，已經在你的收藏中。";
-    if (activeFilter !== "all" && !entry.id.startsWith(activeFilter)) {
-      filters.find((button) => button.dataset.filter === "all").click();
-    } else {
-      render();
-    }
+    render();
   } catch (error) {
     console.warn("Photo recognition failed", error);
     status.textContent = decoded ? "辨識模型暫時無法使用。請確認網路後重試。" : "無法讀取這張照片。請重新拍照，或選擇瀏覽器支援的 JPEG、PNG 圖片。";
@@ -234,17 +228,6 @@ for (const button of photoButtons) {
     const file = input.files[0];
     input.value = "";
     if (file) void recognize(file);
-  });
-}
-for (const button of filters) {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    for (const filter of filters) {
-      const active = filter === button;
-      filter.classList.toggle("active", active);
-      filter.setAttribute("aria-pressed", String(active));
-    }
-    render();
   });
 }
 render();

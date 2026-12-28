@@ -30,6 +30,6 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## 內容與驗收
 
-- `content.js` 保存兩組題目及 12 張物種卡。其中家鴨照片是家養型參考，林緣植物與蝴蝶仍需現勘確認。卡片標註原照片及授權。家山羊採用 Asivechowdhury 的黑山羊同物種參考照，其他卡片使用 iNaturalist 照片。乳牛測試照為 Scott Bauer / USDA 公有領域照片。[黑山羊原圖](https://commons.wikimedia.org/wiki/File:Black_Goat.jpg) · [乳牛原圖](https://commons.wikimedia.org/wiki/File:Holstein_dairy_cows.jpg)
-- 第一版使用 [MobileCLIP S0](https://huggingface.co/Xenova/mobileclip_s0) 在瀏覽器比對圖鑑參考照及物種名稱。照片高度相似且能拉開差距時可收藏，其他情形須由照片相似度和物種名稱辨識共同確認。家牛另有 COCO-SSD 高分辨識作補充。模型會在首次使用下載，照片留在本機。12 類的實地成效需用獨立照片驗收。
+- `content.js` 保存兩組題目及 6 張動物卡。其中家鴨照片是家養型參考，蝴蝶仍需現勘確認。卡片標註原照片及授權。家山羊採用 Asivechowdhury 的黑山羊同物種參考照，其他卡片使用 iNaturalist 照片。乳牛測試照為 Scott Bauer / USDA 公有領域照片。[黑山羊原圖](https://commons.wikimedia.org/wiki/File:Black_Goat.jpg) · [乳牛原圖](https://commons.wikimedia.org/wiki/File:Holstein_dairy_cows.jpg)
+- 第一版使用 [MobileCLIP S0](https://huggingface.co/Xenova/mobileclip_s0) 在瀏覽器比對圖鑑參考照及物種名稱。照片高度相似且能拉開差距時可收藏，其他情形須由照片相似度和物種名稱辨識共同確認。家牛另有 COCO-SSD 高分辨識作補充。模型會在首次使用下載，照片留在本機。實地成效需用獨立照片驗收。
 - 地圖依 [官方園區導覽](https://www.flyingcow.com.tw/information/index.php?index_id=6) 整理六區。實地位置先以公開園區座標對齊示意圖，六區座標與園內實際距離須現勘校正。原型須收到兩筆連續合格定位才記錄解鎖。
