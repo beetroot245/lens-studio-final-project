@@ -1,10 +1,11 @@
 import { species } from "./content.js?v=ranch-plants";
-import { collected, count, record, sourceLink } from "./state.js";
+import { collected, count, record, resetSpecies, sourceLink } from "./state.js?v=reset-collection";
 
 const grid = document.querySelector("#species-grid");
 const result = document.querySelector("#photo-result");
 const preview = document.querySelector("#photo-preview");
 const status = document.querySelector("#photo-status");
+const resetButton = document.querySelector("#reset-collection");
 const photoButtons = [...document.querySelectorAll("[data-input]")];
 const rejectLabels = [
   "person", "farm building", "empty pasture", "landscape", "dog", "cat", "chicken",
@@ -194,6 +195,7 @@ function loadScript(url) {
 
 async function recognize(file) {
   photoButtons.forEach((button) => { button.disabled = true; });
+  resetButton.disabled = true;
   result.hidden = false;
   preview.hidden = true;
   status.textContent = "正在讀取照片…";
@@ -227,6 +229,7 @@ async function recognize(file) {
     status.textContent = decoded ? "辨識模型暫時無法使用。請確認網路後重試。" : "無法讀取這張照片。請重新拍照，或選擇瀏覽器支援的 JPEG、PNG 圖片。";
   } finally {
     photoButtons.forEach((button) => { button.disabled = false; });
+    resetButton.disabled = false;
   }
 }
 
@@ -239,4 +242,13 @@ for (const button of photoButtons) {
     if (file) void recognize(file);
   });
 }
+resetButton.addEventListener("click", () => {
+  resetSpecies();
+  result.hidden = true;
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = undefined;
+  render();
+});
 render();
