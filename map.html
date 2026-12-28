@@ -1,73 +1,168 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>迷霧地圖探索｜飛牛牧場生態探索</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="styles.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>飛牛牧場 - 迷霧探索地圖</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Leaflet (OpenStreetMap) CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #f4f6f5;
+    }
+
+    #app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    #map-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* 迷霧 Canvas：疊在地圖上方，不攔截觸控手勢 */
+    #fog-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 400;
+      pointer-events: none;
+    }
+
+    /* 底部浮動控制面板 */
+    .floating-panel {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      width: 94%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 景點標記樣式 */
+    .landmark-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .landmark-pin.locked {
+      background: #6c757d;
+      color: #fff;
+    }
+    .landmark-pin.unlocked {
+      background: #198754;
+      color: #fff;
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-content">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✿</span> 飛牛牧場<span class="brand-sub">生態探索</span></a>
-      <nav class="nav nav-pills" aria-label="主要導覽">
-        <a class="nav-link" href="index.html">首頁</a>
-        <a class="nav-link" href="quiz.html">問答挑戰</a>
-        <a class="nav-link" href="collection.html">生態圖鑑</a>
-        <a class="nav-link active" href="map.html" aria-current="page">迷霧地圖</a>
-      </nav>
-    </div>
-  </header>
-  <main class="container">
-    <div class="page-heading">
-      <p class="eyebrow">園區路線觀察</p>
-      <h1>迷霧地圖探索</h1>
-      <p>移動到探索區附近，點亮地圖，找出周圍的建築與生態區。</p>
-    </div>
-    <div class="row g-3">
-      <div class="col-12 col-lg-8">
-        <section class="panel" aria-label="探索地圖">
-          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-            <h2 class="h5 mb-0">飛牛牧場探索圖</h2>
-            <label class="form-check form-switch mb-0">
-              <input id="demo-mode" class="form-check-input" type="checkbox" role="switch">
-              <span class="form-check-label">展示模式</span>
-            </label>
-          </div>
-          <svg id="ranch-map" viewBox="0 0 600 550" xmlns="http://www.w3.org/2000/svg" aria-label="園區探索示意圖">
-            <defs><pattern id="contours" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M-8 32 Q12 12 40 8 M13 46 Q35 25 48 22" fill="none" stroke="#4b7255" opacity=".38"/></pattern></defs>
-            <rect width="600" height="550" fill="#183a2c"/>
-            <rect width="600" height="550" fill="url(#contours)"/>
-            <path id="map-trail" fill="none" stroke="#738676" stroke-opacity=".56" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 15"/>
-            <g id="map-zones"></g>
-            <circle id="player" cx="0" cy="0" r="12" fill="#ffd473" stroke="#fff" stroke-width="3" hidden />
-          </svg>
-          <p id="map-status" class="mt-3 mb-2" role="status"></p>
-          <button class="btn btn-primary" id="locate" type="button">開啟定位</button>
-          <div id="map-controls" class="btn-group flex-wrap" role="group" aria-label="移動展示位置" hidden>
-            <button type="button" class="btn btn-outline-primary" data-move="up" aria-label="向上">↑</button>
-            <button type="button" class="btn btn-outline-primary" data-move="left" aria-label="向左">←</button>
-            <button type="button" class="btn btn-outline-primary" data-move="down" aria-label="向下">↓</button>
-            <button type="button" class="btn btn-outline-primary" data-move="right" aria-label="向右">→</button>
-          </div>
-        </section>
-      </div>
-      <div class="col-12 col-lg-4">
-        <section class="panel" aria-labelledby="zones-title">
-          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
-            <h2 class="h5 mb-0" id="zones-title">區域記錄</h2>
-            <output id="zones-count" class="progress-tag"></output>
-          </div>
-          <ul id="zone-list" class="list-group list-group-flush"></ul>
-        </section>
+
+<div id="app-container">
+  <!-- 頂部導覽列 -->
+  <nav class="navbar navbar-dark bg-success shadow-sm px-2">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold fs-6 mb-0" href="#">🐮 飛牛牧場迷霧地圖</a>
+      <div class="d-flex gap-1 gap-sm-2">
+        <button id="btn-landmarks" class="btn btn-light btn-sm text-success fw-bold" data-bs-toggle="offcanvas" data-bs-target="#landmarkDrawer">
+          景點 <span id="unlocked-badge">0/5</span>
+        </button>
+        <button id="btn-test-mode" class="btn btn-outline-light btn-sm">模擬走動</button>
+        <button id="btn-reset" class="btn btn-warning btn-sm fw-bold">重置</button>
       </div>
     </div>
-  </main>
-  <footer class="container site-footer d-flex flex-wrap justify-content-between gap-2">
-    <span>飛牛牧場生態探索・學生專題</span>
-    <a href="https://www.flyingcow.com.tw/information/index.php?index_id=6" target="_blank" rel="noopener">牧場官方園區導覽 ↗</a>
-  </footer>
-  <script type="module" src="map.js"></script>
+  </nav>
+
+  <!-- 地圖主畫面 -->
+  <div id="map-wrapper">
+    <div id="map"></div>
+    <canvas id="fog-canvas"></canvas>
+
+    <!-- 底部探索進度與定位控制 -->
+    <div class="floating-panel p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="badge bg-secondary" id="gps-badge">尚未定位</span>
+        <span class="fw-bold text-dark small">
+          景點探索進度：<span id="progress-pct" class="text-success fs-6">0%</span>
+        </span>
+      </div>
+
+      <div class="progress mb-2" style="height: 8px;">
+        <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button id="btn-locate" class="btn btn-success flex-grow-1 fw-bold">
+          📍 開始 GPS 探索
+        </button>
+        <button id="btn-center" class="btn btn-outline-secondary">
+          回牧場
+        </button>
+      </div>
+
+      <small class="text-muted d-block mt-2 text-center" id="status-hint">
+        開「模擬走動」後點地圖可測試；HTTPS 環境下可抓手機 GPS
+      </small>
+    </div>
+  </div>
+</div>
+
+<!-- 景點清單 Offcanvas 抽屜 -->
+<div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="landmarkDrawer" style="height: 55vh;">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold">牧場重點景點集章</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <ul class="list-group list-group-flush" id="landmark-list"></ul>
+  </div>
+</div>
+
+<!-- 解鎖提示 Toast -->
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1090;">
+  <div id="unlock-toast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-bold" id="unlock-toast-msg">已解鎖景點！</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- 主程式 -->
+<script src="app.js"></script>
 </body>
 </html>
